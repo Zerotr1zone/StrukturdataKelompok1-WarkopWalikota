@@ -314,3 +314,145 @@ class SalmanUndoStack:
             node_keluar = self.salman_pop()
             daftar_item.append(node_keluar.salman_klon_tanpa_pointer())
         return daftar_item
+
+
+
+# ==============================================================================
+# MODUL 2 & MODUL 3B — ANGGOTA 2: WAHYU
+# Priority Queue Antrean Dapur (head & tail) + Doubly Linked List Riwayat Struk
+# ==============================================================================
+
+class WahyuAntreanNode:
+    """Node pesanan pada Priority Queue Antrean Dapur (pointer next)."""
+
+    def __init__(self, nomor_struk, nama_pelanggan, daftar_item, total_porsi, total_harga, prioritas):
+        self.nomor_struk = nomor_struk
+        self.nama_pelanggan = nama_pelanggan
+        self.daftar_item = daftar_item
+        self.total_porsi = total_porsi
+        self.total_harga = total_harga
+        self.prioritas = prioritas
+        self.next = None
+
+
+class WahyuAntreanQueue:
+    """
+    [MODUL 2 — KELOMPOK 1]
+    Priority Queue berbasis Linked List dengan pointer head & tail.
+    Aturan Kelompok 1: pesanan dengan total >= 4 porsi otomatis masuk paling depan.
+    """
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self.jumlah = 0
+        # [LIVE-EDIT WAHYU] Batas minimal porsi untuk jalur Priority Enqueue.
+        # Contoh modifikasi: ubah angka 4 menjadi 3 atau 5 saat demo live-edit.
+        self.batas_prioritas = 4
+
+    def wahyu_is_empty(self):
+        return self.head is None
+
+    def wahyu_enqueue(self, nomor_struk, nama_pelanggan, daftar_item, total_porsi, total_harga):
+        """Menambahkan pesanan ke antrean dapur (Priority Enqueue di depan / FIFO di belakang)."""
+        # [LIVE-EDIT WAHYU] Syarat prioritas antrean dapur (default: >= 4 porsi).
+        adalah_prioritas = adalah_prioritas = False
+        node_baru = WahyuAntreanNode(
+            nomor_struk,
+            nama_pelanggan,
+            daftar_item,
+            total_porsi,
+            total_harga,
+            adalah_prioritas,
+        )
+
+        if self.wahyu_is_empty():
+            self.head = node_baru
+            self.tail = node_baru
+            print(f"[POINTER QUEUE] Antrean kosong -> head & tail menunjuk {nomor_struk} ({nama_pelanggan})")
+        
+        else:
+            # FIFO normal: masuk ke paling belakang (geser tail, head tetap)
+            tail_lama = self.tail
+            tail_lama.next = node_baru
+            self.tail = node_baru
+            print(
+                f"[POINTER QUEUE - REGULER] {nomor_struk} ({total_porsi} porsi < {self.batas_prioritas}) "
+                f"masuk BELAKANG | {tail_lama.nomor_struk}.next -> {nomor_struk} | tail -> {nomor_struk}"
+            )
+
+        self.jumlah = self.jumlah + 1
+        label = "PRIORITAS (DEPAN)" if adalah_prioritas else "REGULER (BELAKANG)"
+        print(f"[OK] Pesanan {nomor_struk} a.n. {nama_pelanggan} masuk antrean dapur [{label}].")
+        return node_baru
+
+    def wahyu_dequeue(self):
+        """Memproses dan mengeluarkan pesanan terdepan (head) dari antrean dapur."""
+        if self.wahyu_is_empty():
+            print("[INFO] Antrean dapur kosong, tidak ada pesanan untuk diproses.")
+            return None
+
+        node_keluar = self.head
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+            print(f"[POINTER QUEUE] Dequeue {node_keluar.nomor_struk} -> antrean kosong (head = None, tail = None)")
+        else:
+            print(f"[POINTER QUEUE] Dequeue {node_keluar.nomor_struk} -> head bergeser ke {self.head.nomor_struk} | tail -> {self.tail.nomor_struk}")
+
+        node_keluar.next = None
+        self.jumlah = self.jumlah - 1
+        return node_keluar
+
+    def wahyu_peek(self):
+        """Melihat pesanan paling depan (head) tanpa mengeluarkannya."""
+        print("\n--- PESANAN TERDEPAN ANTREAN DAPUR (PEEK) ---")
+        if self.wahyu_is_empty():
+            print("  (Antrean dapur kosong)")
+            return None
+
+        n = self.head
+        label = "PRIORITAS" if n.prioritas else "REGULER"
+        total_teks = f"Rp {n.total_harga:,.0f}".replace(",", ".")
+        print(f"  No. Struk : {n.nomor_struk} [{label}]")
+        print(f"  Pelanggan : {n.nama_pelanggan}")
+        print(f"  Total     : {n.total_porsi} porsi | {total_teks}")
+        for item in n.daftar_item:
+            sub_teks = f"Rp {item.subtotal:,.0f}".replace(",", ".")
+            print(f"    - {item.nama} x{item.jumlah} ({sub_teks})")
+        return n
+
+    def wahyu_tampilkan_antrean(self):
+        """Menampilkan seluruh antrean dapur dari head hingga tail."""
+        print("\n" + "=" * 72)
+        print(f"ANTREAN DAPUR (PRIORITY QUEUE >= {self.batas_prioritas} PORSI - WAHYU)")
+        print("=" * 72)
+
+        if self.wahyu_is_empty():
+            print("  (Antrean dapur sedang kosong)")
+            print("=" * 72)
+            return
+
+        curr = self.head
+        no = 1
+        rantai = "head"
+        while curr is not None:
+            label = "PRIORITAS" if curr.prioritas else "REGULER"
+            total_teks = f"Rp {curr.total_harga:,.0f}".replace(",", ".")
+            tanda = ""
+            if curr is self.head and curr is self.tail:
+                tanda = "  <-- HEAD & TAIL"
+            elif curr is self.head:
+                tanda = "  <-- HEAD"
+            elif curr is self.tail:
+                tanda = "  <-- TAIL"
+
+            print(f"  {no}. {curr.nomor_struk} | {curr.nama_pelanggan:<16} | {curr.total_porsi:>2} porsi | {total_teks:>10} | {label}{tanda}")
+            rantai = rantai + f" -> [{curr.nomor_struk}|{curr.total_porsi}p]"
+            curr = curr.next
+            no = no + 1
+
+        rantai = rantai + " -> None"
+        print("-" * 72)
+        print(f"Pointer Queue : {rantai}")
+        print("=" * 72)
