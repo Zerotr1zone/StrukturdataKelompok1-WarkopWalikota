@@ -464,3 +464,121 @@ class WahyuAntreanQueue:
         print("-" * 72)
         print(f"Pointer Queue : {rantai}")
         print("=" * 72)
+        
+        
+class WahyuStrukNode:
+    """Node untuk Doubly Linked List Riwayat Struk Lunas (pointer prev & next)."""
+
+    def __init__(self, nomor_struk, nama_pelanggan, daftar_item, total_porsi, total_harga, prioritas):
+        self.nomor_struk = nomor_struk
+        self.nama_pelanggan = nama_pelanggan
+        self.daftar_item = daftar_item
+        self.total_porsi = total_porsi
+        self.total_harga = total_harga
+        self.prioritas = prioritas
+        self.prev = None
+        self.next = None
+
+
+class WahyuRiwayatDLL:
+    """Doubly Linked List untuk menyimpan dan menavigasi riwayat struk lunas maju/mundur."""
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self.current = None
+        self.jumlah = 0
+
+    def wahyu_tambah_struk(self, nomor_struk, nama_pelanggan, daftar_item, total_porsi, total_harga, prioritas):
+        """Menyisipkan struk lunas baru di akhir Doubly Linked List (mengatur prev & next)."""
+        node_baru = WahyuStrukNode(
+            nomor_struk,
+            nama_pelanggan,
+            daftar_item,
+            total_porsi,
+            total_harga,
+            prioritas,
+        )
+
+        if self.head is None:
+            self.head = node_baru
+            self.tail = node_baru
+            print(f"[POINTER DLL] Struk pertama: head & tail -> {nomor_struk} (prev=None, next=None)")
+        else:
+            tail_lama = self.tail
+            tail_lama.next = node_baru
+            node_baru.prev = tail_lama
+            self.tail = node_baru
+            print(
+                f"[POINTER DLL] {tail_lama.nomor_struk}.next -> {nomor_struk} | "
+                f"{nomor_struk}.prev -> {tail_lama.nomor_struk} | tail -> {nomor_struk}"
+            )
+
+        self.current = node_baru
+        self.jumlah = self.jumlah + 1
+        return node_baru
+
+    def wahyu_tampilkan_struk_detail(self, node):
+        """Menampilkan detail 1 node struk beserta tautan prev dan next."""
+        prev_label = node.prev.nomor_struk if node.prev is not None else "None"
+        next_label = node.next.nomor_struk if node.next is not None else "None"
+        status_prio = "PRIORITAS" if node.prioritas else "REGULER"
+        total_teks = f"Rp {node.total_harga:,.0f}".replace(",", ".")
+
+        print("\n" + "-" * 58)
+        print(f"STRUK LUNAS : {node.nomor_struk} [{status_prio}]")
+        print(f"Pelanggan   : {node.nama_pelanggan}")
+        print(f"Pointer DLL : prev <- {prev_label} | [{node.nomor_struk}] | {next_label} -> next")
+        print("-" * 58)
+        for item in node.daftar_item:
+            sub_teks = f"Rp {item.subtotal:,.0f}".replace(",", ".")
+            print(f"  - [{item.kode}] {item.nama:<24} x{item.jumlah:<2} = {sub_teks:>10}")
+        print("-" * 58)
+        print(f"Total Porsi : {node.total_porsi} porsi | Total Bayar: {total_teks}")
+        print("-" * 58)
+
+    def wahyu_navigasi_riwayat(self):
+        """Navigasi interaktif maju (next) dan mundur (prev) pada Doubly Linked List."""
+        if self.head is None:
+            print("\n[INFO] Belum ada riwayat struk lunas.")
+            return
+
+        if self.current is None:
+            self.current = self.tail
+
+        while True:
+            self.wahyu_tampilkan_struk_detail(self.current)
+            print("Navigasi DLL: [P] Mundur (prev) | [N] Maju (next) | [H] Pertama | [T] Terakhir | [K] Kembali")
+            pilih = input("Pilih navigasi: ").strip().lower()
+
+            if pilih == "p":
+                if self.current.prev is not None:
+                    self.current = self.current.prev
+                    print(f"[POINTER DLL] Geser mundur -> current = {self.current.nomor_struk}")
+                else:
+                    print("[INFO] Sudah berada di struk paling awal (prev == None).")
+            elif pilih == "n":
+                if self.current.next is not None:
+                    self.current = self.current.next
+                    print(f"[POINTER DLL] Geser maju -> current = {self.current.nomor_struk}")
+                else:
+                    print("[INFO] Sudah berada di struk paling akhir (next == None).")
+            elif pilih == "h":
+                self.current = self.head
+                print(f"[POINTER DLL] Lompat ke head -> current = {self.current.nomor_struk}")
+            elif pilih == "t":
+                self.current = self.tail
+                print(f"[POINTER DLL] Lompat ke tail -> current = {self.current.nomor_struk}")
+            elif pilih == "k":
+                break
+            else:
+                print("[PERINGATAN] Pilihan navigasi tidak valid.")
+
+    def wahyu_salin_ke_list(self):
+        """Menyalin referensi node struk ke list biasa untuk keperluan laporan Sorting."""
+        hasil = []
+        curr = self.head
+        while curr is not None:
+            hasil.append(curr)
+            curr = curr.next
+        return hasil
