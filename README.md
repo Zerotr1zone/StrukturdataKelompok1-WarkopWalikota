@@ -53,13 +53,6 @@ Gunakan repositori GitHub **Private** bernama **`Strukdat-Kelompok1-WarkopWaliko
 2. `feat(modul4): implementasi Bubble Sort manual omzet transaksi & rekap menu (DESC)`
 3. `feat(modul4): tambah fitur TUTUP KASIR dan export laporan_warkop_walikota.txt`
 
-## Titik Penanda *Live-Edit* Silang (Video Menit 04:30 – 07:00)
-
-Di dalam `warkop_walikota.py`, cari komentar bertanda `[LIVE-EDIT ...]` agar mudah diubah di depan kamera:
-
-- **`[LIVE-EDIT SALMAN]`** — Method `salman_hapus_menu_habis()`: ubah kondisi `curr.stok == 0` (misalnya menjadi `<= 2`).
-- **`[LIVE-EDIT WAHYU]`** — Attribute `self.batas_prioritas = 4` di `WahyuAntreanQueue`: ubah syarat porsi Priority Enqueue (misalnya menjadi `3` atau `5`).
-- **`[LIVE-EDIT SUGIATI]`** — Method `sugiati_bubble_sort_menu()`, `sugiati_bubble_sort_transaksi()`, dan `sugiati_bubble_sort_rekap_menu()`: balik arah pengurutan (`ascending=True` / `descending=True` atau operator `>` / `<`).
 
 ## Alur Singkat Video Presentasi (5 – 7 Menit, On-Cam)
 
