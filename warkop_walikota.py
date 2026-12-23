@@ -756,3 +756,286 @@ class SugiatiLaporanSorter:
             if not ada_tukar:
                 break
         return daftar_rekap
+
+    def sugiati_tutup_kasir_dan_simpan(self, menu_ll, riwayat_dll, antrean_q, nama_file="laporan_warkop_walikota.txt"):
+        """Menjalankan TUTUP KASIR: urutkan omzet terbesar (Bubble Sort) & simpan ke file TXT."""
+        print("\n" + "=" * 72)
+        print("PROSES TUTUP KASIR — REKAP OMZET & SIMPAN LAPORAN (SUGIATI)")
+        print("=" * 72)
+
+        if not antrean_q.wahyu_is_empty():
+            print(f"[PERINGATAN] Masih ada {antrean_q.jumlah} pesanan belum selesai di antrean dapur.")
+            konfirm = input("Tetap lanjutkan TUTUP KASIR? (y/n): ").strip().lower()
+            if konfirm != "y":
+                print("[INFO] TUTUP KASIR dibatalkan.")
+                return False
+
+        daftar_struk = riwayat_dll.wahyu_salin_ke_list()
+        print("Mengurutkan transaksi berdasarkan Omzet Terbesar (Bubble Sort):")
+        self.sugiati_bubble_sort_transaksi(daftar_struk, descending=True, tampilkan_langkah=True)
+
+        daftar_rekap = self.sugiati_agregasi_omzet_per_menu(daftar_struk)
+        self.sugiati_bubble_sort_rekap_menu(daftar_rekap, descending=True)
+
+        total_omzet = 0
+        total_porsi = 0
+        for s in daftar_struk:
+            total_omzet = total_omzet + s.total_harga
+            total_porsi = total_porsi + s.total_porsi
+
+        daftar_menu_urut = menu_ll.salman_salin_ke_list()
+        self.sugiati_bubble_sort_menu(daftar_menu_urut, ascending=True, tampilkan_langkah=False)
+
+        baris = []
+        baris.append("=" * 72)
+        baris.append("LAPORAN PENJUALAN TUTUP KASIR — WARKOP WALIKOTA")
+        baris.append("Kelompok 1 : Salman (Modul 1 & 3A) | Wahyu (Modul 2 & 3B) | Sugiati (Modul 4)")
+        baris.append("Metode Urut: Bubble Sort Manual (Omzet Terbesar & Harga Termurah)")
+        baris.append("=" * 72)
+        baris.append(f"Total Transaksi Lunas : {len(daftar_struk)} struk")
+        baris.append(f"Total Porsi Terjual   : {total_porsi} porsi")
+        total_omzet_teks = f"Rp {total_omzet:,.0f}".replace(",", ".")
+        baris.append(f"Total Omzet           : {total_omzet_teks}")
+        baris.append("")
+
+        baris.append("1. DAFTAR TRANSAKSI LUNAS (URUT OMZET TERBESAR - BUBBLE SORT)")
+        baris.append("-" * 72)
+        if len(daftar_struk) == 0:
+            baris.append("  (Belum ada transaksi lunas)")
+        else:
+            baris.append(f"{'No':<4} | {'Struk':<9} | {'Pelanggan':<18} | {'Porsi':>6} | {'Status':<10} | {'Omzet':>12}")
+            baris.append("-" * 72)
+            for i in range(len(daftar_struk)):
+                s = daftar_struk[i]
+                status = "PRIORITAS" if s.prioritas else "REGULER"
+                omzet_teks = f"Rp {s.total_harga:,.0f}".replace(",", ".")
+                baris.append(f"{i + 1:<4} | {s.nomor_struk:<9} | {s.nama_pelanggan:<18} | {s.total_porsi:>6} | {status:<10} | {omzet_teks:>12}")
+
+        baris.append("")
+        baris.append("2. REKAP OMZET PER MENU (URUT OMZET TERBESAR - BUBBLE SORT)")
+        baris.append("-" * 72)
+        if len(daftar_rekap) == 0:
+            baris.append("  (Belum ada penjualan menu)")
+        else:
+            baris.append(f"{'No':<4} | {'Kode':<6} | {'Nama Menu':<26} | {'Terjual':>7} | {'Omzet':>14}")
+            baris.append("-" * 72)
+            for i in range(len(daftar_rekap)):
+                r = daftar_rekap[i]
+                omzet_teks = f"Rp {r.omzet:,.0f}".replace(",", ".")
+                baris.append(f"{i + 1:<4} | {r.kode:<6} | {r.nama:<26} | {r.qty_terjual:>7} | {omzet_teks:>14}")
+
+        baris.append("")
+        baris.append("3. SISA KATALOG MENU (URUT HARGA TERMURAH - BUBBLE SORT)")
+        baris.append("-" * 72)
+        if len(daftar_menu_urut) == 0:
+            baris.append("  (Semua menu telah habis / dihapus)")
+        else:
+            baris.append(f"{'Kode':<6} | {'Nama Menu':<26} | {'Kategori':<10} | {'Harga':>10} | {'Sisa Stok':>9}")
+            baris.append("-" * 72)
+            for m in daftar_menu_urut:
+                harga_teks = f"Rp {m.harga:,.0f}".replace(",", ".")
+                baris.append(f"{m.kode:<6} | {m.nama:<26} | {m.kategori:<10} | {harga_teks:>10} | {m.stok:>9}")
+
+        baris.append("=" * 72)
+        isi_laporan = "\n".join(baris) + "\n"
+
+        print("\n" + isi_laporan)
+
+        file_laporan = open(nama_file, "w", encoding="utf-8")
+        try:
+            file_laporan.write(isi_laporan)
+        finally:
+            file_laporan.close()
+
+        print(f"[OK] Laporan berhasil disimpan ke file: {nama_file}")
+        return True
+
+
+# ==============================================================================
+# INTEGRASI CLI UTAMA — KELOMPOK 1 (SALMAN, WAHYU, SUGIATI)
+# ==============================================================================
+
+def salman_baca_integer(pesan, minimal=None):
+    """Helper validasi input bilangan bulat agar program tidak berhenti karena salah ketik."""
+    while True:
+        teks = input(pesan).strip()
+        try:
+            nilai = int(teks)
+        except ValueError:
+            print("[PERINGATAN] Input harus berupa angka bulat.")
+            continue
+        if minimal is not None and nilai < minimal:
+            print(f"[PERINGATAN] Nilai minimal adalah {minimal}.")
+            continue
+        return nilai
+
+
+def main():
+    # Inisialisasi seluruh ADT Kelompok 1
+    katalog_salman = SalmanMenuLinkedList()
+    katalog_salman.salman_inisialisasi_menu_awal()
+
+    stack_undo_salman = SalmanUndoStack()
+    antrean_wahyu = WahyuAntreanQueue()
+    riwayat_wahyu = WahyuRiwayatDLL()
+    laporan_sugiati = SugiatiLaporanSorter()
+
+    nomor_urut_struk = 1
+
+    while True:
+        print("\n" + "=" * 62)
+        print("   WARKOP WALIKOTA — SISTEM KASIR & ANTREAN DAPUR (CLI)")
+        print("   Kelompok 1 : Salman | Wahyu | Sugiati")
+        print("=" * 62)
+        print(" [MODUL 1 — SALMAN: Katalog Menu (Singly Linked List)]")
+        print("   1. Tampilkan Katalog Menu (urutan Linked List)")
+        print("   2. Tambah Menu Baru")
+        print("   3. Cari Menu berdasarkan Kode")
+        print("   4. Hapus Menu Habis (stok == 0)")
+        print(" [MODUL 3A — SALMAN: Input Pesanan & Undo (Stack)]")
+        print("   5. Tambah Item ke Pesanan Aktif (Push Stack)")
+        print("   6. Lihat Pesanan Aktif (Stack)")
+        print("   7. Undo Item Terakhir (Pop Stack)")
+        print("   8. Kirim Pesanan Aktif ke Antrean Dapur")
+        print(" [MODUL 2 — WAHYU: Antrean Dapur (Priority Queue)]")
+        print(f"   9. Tampilkan Antrean Dapur (Prioritas >= {antrean_wahyu.batas_prioritas} porsi)")
+        print("  10. Lihat Pesanan Terdepan (Peek Queue)")
+        print("  11. Proses Pesanan Terdepan / Lunas (Dequeue -> DLL)")
+        print(" [MODUL 3B — WAHYU: Riwayat Struk (Doubly Linked List)]")
+        print("  12. Navigasi Riwayat Struk Lunas (Maju / Mundur)")
+        print(" [MODUL 4 — SUGIATI: Sorting & Laporan (Bubble Sort)]")
+        print("  13. Urutkan Menu — Harga Termurah (Bubble Sort)")
+        print("  14. TUTUP KASIR (Rekap Omzet Terbesar & Simpan TXT)")
+        print("   0. Keluar Program")
+        print("=" * 62)
+
+        pilihan = input("Pilih menu (0-14): ").strip()
+
+        if pilihan == "1":
+            katalog_salman.salman_tampilkan_katalog()
+
+        elif pilihan == "2":
+            kode = salman_baca_integer("Kode Menu baru (angka) : ", minimal=1)
+            nama = input("Nama Menu              : ").strip()
+            kategori = input("Kategori (Makanan/Minuman): ").strip()
+            harga = salman_baca_integer("Harga Satuan (Rp)      : ", minimal=1)
+            stok = salman_baca_integer("Stok Awal (porsi)      : ", minimal=0)
+            if nama == "" or kategori == "":
+                print("[GAGAL] Nama menu dan kategori tidak boleh kosong.")
+            else:
+                katalog_salman.salman_tambah_menu(kode, nama, kategori, harga, stok)
+
+        elif pilihan == "3":
+            kode = salman_baca_integer("Masukkan kode menu yang dicari: ", minimal=1)
+            hasil = katalog_salman.salman_cari_menu(kode)
+            if hasil is None:
+                print(f"[INFO] Menu dengan kode {kode} tidak ditemukan.")
+            else:
+                harga_teks = f"Rp {hasil.harga:,.0f}".replace(",", ".")
+                next_info = f"Node({hasil.next.kode})" if hasil.next is not None else "None"
+                print(f"[DITEMUKAN] [{hasil.kode}] {hasil.nama} | {hasil.kategori} | {harga_teks} | Stok: {hasil.stok} | next -> {next_info}")
+
+        elif pilihan == "4":
+            katalog_salman.salman_hapus_menu_habis()
+
+        elif pilihan == "5":
+            katalog_salman.salman_tampilkan_katalog()
+            kode = salman_baca_integer("Masukkan kode menu yang dipesan: ", minimal=1)
+            jumlah = salman_baca_integer("Jumlah porsi                   : ", minimal=1)
+            node_menu = katalog_salman.salman_kurangi_stok(kode, jumlah)
+            if node_menu is not None:
+                stack_undo_salman.salman_push(
+                    node_menu.kode,
+                    node_menu.nama,
+                    node_menu.kategori,
+                    node_menu.harga,
+                    jumlah,
+                )
+
+        elif pilihan == "6":
+            stack_undo_salman.salman_tampilkan_stack()
+
+        elif pilihan == "7":
+            item_batal = stack_undo_salman.salman_pop()
+            if item_batal is not None:
+                katalog_salman.salman_kembalikan_stok(
+                    item_batal.kode,
+                    item_batal.nama,
+                    item_batal.kategori,
+                    item_batal.harga,
+                    item_batal.jumlah,
+                )
+
+        elif pilihan == "8":
+            if stack_undo_salman.salman_is_empty():
+                print("[INFO] Pesanan aktif masih kosong. Silakan tambahkan item di menu 5.")
+                continue
+
+            stack_undo_salman.salman_tampilkan_stack()
+            nama_pelanggan = input("Nama Pelanggan: ").strip()
+            if nama_pelanggan == "":
+                nama_pelanggan = "Pelanggan"
+
+            total_porsi = stack_undo_salman.salman_hitung_total_porsi()
+            total_harga = stack_undo_salman.salman_hitung_total_harga()
+            daftar_item = stack_undo_salman.salman_ekstrak_dan_kosongkan()
+
+            nomor_struk = f"STR-{nomor_urut_struk:03d}"
+            nomor_urut_struk = nomor_urut_struk + 1
+
+            antrean_wahyu.wahyu_enqueue(
+                nomor_struk,
+                nama_pelanggan,
+                daftar_item,
+                total_porsi,
+                total_harga,
+            )
+
+        elif pilihan == "9":
+            antrean_wahyu.wahyu_tampilkan_antrean()
+
+        elif pilihan == "10":
+            antrean_wahyu.wahyu_peek()
+
+        elif pilihan == "11":
+            pesanan_selesai = antrean_wahyu.wahyu_dequeue()
+            if pesanan_selesai is not None:
+                riwayat_wahyu.wahyu_tambah_struk(
+                    pesanan_selesai.nomor_struk,
+                    pesanan_selesai.nama_pelanggan,
+                    pesanan_selesai.daftar_item,
+                    pesanan_selesai.total_porsi,
+                    pesanan_selesai.total_harga,
+                    pesanan_selesai.prioritas,
+                )
+                print(f"[OK] Pesanan {pesanan_selesai.nomor_struk} a.n. {pesanan_selesai.nama_pelanggan} LUNAS & masuk riwayat struk (DLL).")
+
+        elif pilihan == "12":
+            riwayat_wahyu.wahyu_navigasi_riwayat()
+
+        elif pilihan == "13":
+            laporan_sugiati.sugiati_tampilkan_menu_terurut(katalog_salman, ascending=True)
+
+        elif pilihan == "14":
+            berhasil = laporan_sugiati.sugiati_tutup_kasir_dan_simpan(
+                katalog_salman,
+                riwayat_wahyu,
+                antrean_wahyu,
+                "laporan_warkop_walikota.txt",
+            )
+            if berhasil:
+                keluar = input("Keluar dari program sekarang? (y/n): ").strip().lower()
+                if keluar == "y":
+                    print("Terima kasih! Program Kasir Warkop Walikota selesai.")
+                    break
+
+        elif pilihan == "0":
+            print("Terima kasih! Program Kasir Warkop Walikota selesai.")
+            break
+
+        else:
+            print("[PERINGATAN] Pilihan tidak tersedia, masukkan angka 0 sampai 14.")
+
+
+if __name__ == "__main__":
+    main()
