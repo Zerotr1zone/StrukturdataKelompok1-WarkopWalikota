@@ -1,1 +1,0 @@
-# StrukturdataKelompok1-WarkopWalikota
