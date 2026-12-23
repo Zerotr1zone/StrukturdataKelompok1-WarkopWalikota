@@ -582,3 +582,88 @@ class WahyuRiwayatDLL:
             hasil.append(curr)
             curr = curr.next
         return hasil
+
+
+# ==============================================================================
+# MODUL 4 — ANGGOTA 3: SUGIATI
+# Algoritma Bubble Sort Manual (Menu & Omzet) + Simpan Laporan TXT
+# ==============================================================================
+
+class SugiatiRekapMenu:
+    """Objek rekap omzet per menu (menggantikan dictionary agar taat aturan tanpa dict)."""
+
+    def __init__(self, kode, nama, kategori, harga, qty_terjual, omzet):
+        self.kode = kode
+        self.nama = nama
+        self.kategori = kategori
+        self.harga = harga
+        self.qty_terjual = qty_terjual
+        self.omzet = omzet
+
+
+class SugiatiLaporanSorter:
+    """Bubble Sort manual & File I/O laporan Warkop Walikota (Sugiati)."""
+
+    def sugiati_bubble_sort_menu(self, daftar_menu, ascending=True, tampilkan_langkah=True):
+        """
+        [FITUR WAJIB KELOMPOK 1 — MODUL 4]
+        Bubble Sort manual untuk mengurutkan menu berdasarkan Harga Termurah (Ascending).
+        """
+        n = len(daftar_menu)
+        if n <= 1:
+            return daftar_menu
+
+        jumlah_swap = 0
+        for i in range(n - 1):
+            ada_tukar = False
+            for j in range(n - 1 - i):
+                # [LIVE-EDIT SUGIATI] Arah Bubble Sort menu berdasarkan harga.
+                # Ubah ascending=True menjadi False (atau balik > menjadi <) untuk Termahal.
+                if ascending:
+                    perlu_tukar = daftar_menu[j].harga > daftar_menu[j + 1].harga
+                else:
+                    perlu_tukar = daftar_menu[j].harga < daftar_menu[j + 1].harga
+
+                if perlu_tukar:
+                    kiri = daftar_menu[j]
+                    kanan = daftar_menu[j + 1]
+                    daftar_menu[j] = kanan
+                    daftar_menu[j + 1] = kiri
+                    ada_tukar = True
+                    jumlah_swap = jumlah_swap + 1
+                    if tampilkan_langkah:
+                        print(
+                            f"  [SWAP #{jumlah_swap}] Pass {i + 1}: tukar '{kiri.nama}' (Rp {kiri.harga}) "
+                            f"<-> '{kanan.nama}' (Rp {kanan.harga})"
+                        )
+            if not ada_tukar:
+                break
+
+        if tampilkan_langkah:
+            print(f"[BUBBLE SORT] Selesai dengan total {jumlah_swap} pertukaran (swap).")
+        return daftar_menu
+
+    def sugiati_tampilkan_menu_terurut(self, menu_ll, ascending=True):
+        """Menampilkan katalog menu terurut dengan Bubble Sort tanpa mengubah Linked List asli."""
+        arah = "Harga Termurah -> Termahal (ASC)" if ascending else "Harga Termahal -> Termurah (DESC)"
+        print("\n" + "=" * 72)
+        print(f"MENU TERURUT — BUBBLE SORT [{arah}] (SUGIATI)")
+        print("=" * 72)
+
+        salinan = menu_ll.salman_salin_ke_list()
+        if len(salinan) == 0:
+            print("  (Katalog menu kosong)")
+            print("=" * 72)
+            return
+
+        print("Proses Bubble Sort:")
+        self.sugiati_bubble_sort_menu(salinan, ascending=ascending, tampilkan_langkah=True)
+
+        print("-" * 72)
+        print(f"{'No':<4} | {'Kode':<6} | {'Nama Menu':<26} | {'Kategori':<10} | {'Harga':>10} | {'Stok':>5}")
+        print("-" * 72)
+        for idx in range(len(salinan)):
+            m = salinan[idx]
+            harga_teks = f"Rp {m.harga:,.0f}".replace(",", ".")
+            print(f"{idx + 1:<4} | {m.kode:<6} | {m.nama:<26} | {m.kategori:<10} | {harga_teks:>10} | {m.stok:>5}")
+        print("=" * 72)
