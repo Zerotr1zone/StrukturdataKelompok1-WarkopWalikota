@@ -356,7 +356,7 @@ class WahyuAntreanQueue:
     def wahyu_enqueue(self, nomor_struk, nama_pelanggan, daftar_item, total_porsi, total_harga):
         """Menambahkan pesanan ke antrean dapur (Priority Enqueue di depan / FIFO di belakang)."""
         # [LIVE-EDIT WAHYU] Syarat prioritas antrean dapur (default: >= 4 porsi).
-        adalah_prioritas = adalah_prioritas = False
+        adalah_prioritas = total_porsi >= self.batas_prioritas
         node_baru = WahyuAntreanNode(
             nomor_struk,
             nama_pelanggan,
@@ -370,7 +370,15 @@ class WahyuAntreanQueue:
             self.head = node_baru
             self.tail = node_baru
             print(f"[POINTER QUEUE] Antrean kosong -> head & tail menunjuk {nomor_struk} ({nama_pelanggan})")
-        
+        elif adalah_prioritas:
+            # Priority Enqueue: masuk langsung ke paling depan (geser head, tail tetap)
+            head_lama = self.head
+            node_baru.next = head_lama
+            self.head = node_baru
+            print(
+                f"[POINTER QUEUE - PRIORITAS] {nomor_struk} ({total_porsi} porsi >= {self.batas_prioritas}) "
+                f"masuk DEPAN | node_baru.next -> {head_lama.nomor_struk} | head -> {nomor_struk} | tail tetap -> {self.tail.nomor_struk}"
+            )
         else:
             # FIFO normal: masuk ke paling belakang (geser tail, head tetap)
             tail_lama = self.tail
