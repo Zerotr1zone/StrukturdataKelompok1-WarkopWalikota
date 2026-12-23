@@ -667,3 +667,92 @@ class SugiatiLaporanSorter:
             harga_teks = f"Rp {m.harga:,.0f}".replace(",", ".")
             print(f"{idx + 1:<4} | {m.kode:<6} | {m.nama:<26} | {m.kategori:<10} | {harga_teks:>10} | {m.stok:>5}")
         print("=" * 72)
+
+    def sugiati_bubble_sort_transaksi(self, daftar_struk, descending=True, tampilkan_langkah=True):
+        """
+        [FITUR WAJIB KELOMPOK 1 — MODUL 4]
+        Bubble Sort manual untuk mengurutkan transaksi berdasarkan Omzet Terbesar (Descending).
+        """
+        n = len(daftar_struk)
+        if n <= 1:
+            return daftar_struk
+
+        jumlah_swap = 0
+        for i in range(n - 1):
+            ada_tukar = False
+            for j in range(n - 1 - i):
+                # [LIVE-EDIT SUGIATI] Arah Bubble Sort transaksi berdasarkan Omzet.
+                # Ubah descending=True menjadi False (atau balik < menjadi >) untuk Omzet Terkecil.
+                if descending:
+                    perlu_tukar = daftar_struk[j].total_harga < daftar_struk[j + 1].total_harga
+                else:
+                    perlu_tukar = daftar_struk[j].total_harga > daftar_struk[j + 1].total_harga
+
+                if perlu_tukar:
+                    kiri = daftar_struk[j]
+                    kanan = daftar_struk[j + 1]
+                    daftar_struk[j] = kanan
+                    daftar_struk[j + 1] = kiri
+                    ada_tukar = True
+                    jumlah_swap = jumlah_swap + 1
+                    if tampilkan_langkah:
+                        print(
+                            f"  [SWAP #{jumlah_swap}] Pass {i + 1}: tukar {kiri.nomor_struk} (Rp {kiri.total_harga}) "
+                            f"<-> {kanan.nomor_struk} (Rp {kanan.total_harga})"
+                        )
+            if not ada_tukar:
+                break
+
+        if tampilkan_langkah:
+            print(f"[BUBBLE SORT OMZET] Selesai dengan total {jumlah_swap} pertukaran (swap).")
+        return daftar_struk
+
+    def sugiati_agregasi_omzet_per_menu(self, daftar_struk):
+        """Menghitung rekap qty terjual dan omzet per menu menggunakan list objek (tanpa dict)."""
+        daftar_rekap = []
+        for struk in daftar_struk:
+            for item in struk.daftar_item:
+                ditemukan = None
+                for rekap in daftar_rekap:
+                    if rekap.kode == item.kode:
+                        ditemukan = rekap
+                        break
+                if ditemukan is not None:
+                    ditemukan.qty_terjual = ditemukan.qty_terjual + item.jumlah
+                    ditemukan.omzet = ditemukan.omzet + item.subtotal
+                else:
+                    daftar_rekap.append(
+                        SugiatiRekapMenu(
+                            item.kode,
+                            item.nama,
+                            item.kategori,
+                            item.harga,
+                            item.jumlah,
+                            item.subtotal,
+                        )
+                    )
+        return daftar_rekap
+
+    def sugiati_bubble_sort_rekap_menu(self, daftar_rekap, descending=True):
+        """Bubble Sort manual untuk mengurutkan rekap omzet per menu (Omzet Terbesar)."""
+        n = len(daftar_rekap)
+        if n <= 1:
+            return daftar_rekap
+
+        for i in range(n - 1):
+            ada_tukar = False
+            for j in range(n - 1 - i):
+                # [LIVE-EDIT SUGIATI] Ubah < menjadi > jika ingin Omzet Terkecil ke Terbesar.
+                if descending:
+                    perlu_tukar = daftar_rekap[j].omzet < daftar_rekap[j + 1].omzet
+                else:
+                    perlu_tukar = daftar_rekap[j].omzet > daftar_rekap[j + 1].omzet
+
+                if perlu_tukar:
+                    temp = daftar_rekap[j]
+                    daftar_rekap[j] = daftar_rekap[j + 1]
+                    daftar_rekap[j + 1] = temp
+                    ada_tukar = True
+            if not ada_tukar:
+                break
+        return daftar_rekap
