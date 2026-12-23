@@ -201,3 +201,116 @@ class SalmanMenuLinkedList:
             hasil.append(curr)
             curr = curr.next
         return hasil
+
+class SalmanItemPesananNode:
+    """Node item pesanan yang dipakai oleh Stack Undo dan lampiran item struk."""
+
+    def __init__(self, kode, nama, kategori, harga, jumlah):
+        self.kode = kode
+        self.nama = nama
+        self.kategori = kategori
+        self.harga = harga
+        self.jumlah = jumlah
+        self.subtotal = harga * jumlah
+        self.next = None
+
+    def salman_klon_tanpa_pointer(self):
+        """Membuat salinan item tanpa tautan pointer Stack agar aman masuk Queue/DLL."""
+        return SalmanItemPesananNode(self.kode, self.nama, self.kategori, self.harga, self.jumlah)
+
+
+class SalmanUndoStack:
+    """Stack manual (LIFO) berbasis Linked List menggunakan pointer top."""
+
+    def __init__(self):
+        self.top = None
+        self.ukuran = 0
+
+    def salman_is_empty(self):
+        return self.top is None
+
+    def salman_push(self, kode, nama, kategori, harga, jumlah):
+        """Menambahkan item baru ke puncak Stack (top)."""
+        node_baru = SalmanItemPesananNode(kode, nama, kategori, harga, jumlah)
+        node_lama = self.top
+        node_baru.next = node_lama
+        self.top = node_baru
+        self.ukuran = self.ukuran + 1
+
+        label_lama = f"Node({node_lama.kode})" if node_lama is not None else "None"
+        print(f"[POINTER STACK] Push Node({kode}: {nama} x{jumlah}) | node_baru.next -> {label_lama} | top -> Node({kode})")
+
+    def salman_pop(self):
+        """Mengambil dan menghapus item paling atas (top) untuk fitur Undo."""
+        if self.salman_is_empty():
+            print("[INFO] Stack pesanan kosong, tidak ada item yang bisa di-Undo.")
+            return None
+
+        node_keluar = self.top
+        self.top = self.top.next
+        node_keluar.next = None
+        self.ukuran = self.ukuran - 1
+
+        label_baru = f"Node({self.top.kode})" if self.top is not None else "None"
+        print(f"[POINTER STACK] Pop Node({node_keluar.kode}: {node_keluar.nama} x{node_keluar.jumlah}) | top bergeser ke {label_baru}")
+        return node_keluar
+
+    def salman_peek(self):
+        """Melihat item paling atas tanpa menghapusnya."""
+        return self.top
+
+    def salman_hitung_total_porsi(self):
+        """Menghitung total seluruh porsi item di dalam Stack."""
+        total = 0
+        curr = self.top
+        while curr is not None:
+            total = total + curr.jumlah
+            curr = curr.next
+        return total
+
+    def salman_hitung_total_harga(self):
+        """Menghitung total harga seluruh item di dalam Stack."""
+        total = 0
+        curr = self.top
+        while curr is not None:
+            total = total + curr.subtotal
+            curr = curr.next
+        return total
+
+    def salman_tampilkan_stack(self):
+        """Menampilkan isi pesanan aktif dari puncak Stack (top) ke bawah."""
+        print("\n" + "=" * 68)
+        print("PESANAN AKTIF / RIWAYAT INPUT (STACK LIFO - SALMAN)")
+        print("=" * 68)
+
+        if self.salman_is_empty():
+            print("  (Belum ada item pada pesanan aktif)")
+            print("=" * 68)
+            return
+
+        curr = self.top
+        posisi = 1
+        rantai = "top"
+        while curr is not None:
+            penanda = " <-- TOP (terakhir diinput)" if posisi == 1 else ""
+            sub_teks = f"Rp {curr.subtotal:,.0f}".replace(",", ".")
+            print(f"  {posisi}. [{curr.kode}] {curr.nama} x{curr.jumlah} = {sub_teks}{penanda}")
+            rantai = rantai + f" -> [{curr.kode} x{curr.jumlah}]"
+            curr = curr.next
+            posisi = posisi + 1
+
+        rantai = rantai + " -> None"
+        total_porsi = self.salman_hitung_total_porsi()
+        total_harga = f"Rp {self.salman_hitung_total_harga():,.0f}".replace(",", ".")
+        print("-" * 68)
+        print(f"Total Porsi : {total_porsi} porsi | Total Harga: {total_harga}")
+        print(f"Pointer     : {rantai}")
+        print("=" * 68)
+
+    def salman_ekstrak_dan_kosongkan(self):
+        """Mengeluarkan seluruh item dari Stack ke list item pesanan untuk dikirim ke dapur."""
+        daftar_item = []
+        while not self.salman_is_empty():
+            node_keluar = self.salman_pop()
+            daftar_item.append(node_keluar.salman_klon_tanpa_pointer())
+        return daftar_item
