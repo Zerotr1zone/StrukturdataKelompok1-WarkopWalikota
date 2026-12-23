@@ -120,3 +120,84 @@ class SalmanMenuLinkedList:
         print("-" * 72)
         print(f"Rantai Pointer: {rantai}")
         print("=" * 72)
+    
+    def salman_kurangi_stok(self, kode, jumlah):
+        """Mengurangi stok node menu secara real-time saat item diinput ke pesanan."""
+        node = self.salman_cari_menu(kode)
+        if node is None:
+            print(f"[GAGAL] Menu dengan kode {kode} tidak ditemukan.")
+            return None
+        if jumlah <= 0:
+            print("[GAGAL] Jumlah porsi harus lebih dari 0.")
+            return None
+        if node.stok < jumlah:
+            print(f"[GAGAL] Stok '{node.nama}' tidak cukup (sisa stok: {node.stok} porsi).")
+            return None
+
+        node.stok = node.stok - jumlah
+        print(f"[STOK] '{node.nama}' berkurang {jumlah} porsi -> sisa stok: {node.stok} porsi.")
+        return node
+
+    def salman_kembalikan_stok(self, kode, nama, kategori, harga, jumlah):
+        """Mengembalikan stok node menu saat item dibatalkan (Undo Stack)."""
+        node = self.salman_cari_menu(kode)
+        if node is not None:
+            node.stok = node.stok + jumlah
+            print(f"[STOK] Undo berhasil: stok '{node.nama}' kembali +{jumlah} -> {node.stok} porsi.")
+        else:
+            # Jika node sempat terhapus oleh salman_hapus_menu_habis(), sisipkan kembali
+            self.salman_tambah_menu(kode, nama, kategori, harga, jumlah, tampilkan_info=False)
+            print(f"[STOK] Node '{nama}' sebelumnya terhapus; dikembalikan ke katalog (stok: {jumlah}).")
+
+    def salman_hapus_menu_habis(self):
+        """
+        [FITUR WAJIB KELOMPOK 1 — MODUL 1]
+        Menghapus seluruh node menu dari Singly Linked List jika stok == 0.
+        """
+        print("\n--- PROSES HAPUS MENU HABIS (SINGLY LINKED LIST) ---")
+        if self.head is None:
+            print("[INFO] Katalog menu kosong, tidak ada node yang dihapus.")
+            return 0
+
+        jumlah_dihapus = 0
+        prev = None
+        curr = self.head
+
+        while curr is not None:
+            # [LIVE-EDIT SALMAN] Syarat hapus node menu habis.
+            # Contoh modifikasi: ubah == 0 menjadi <= 2 untuk menghapus menu hampir habis.
+            if curr.stok == 0:
+                node_hapus = curr
+                if prev is None:
+                    # Node yang dihapus berada di posisi head
+                    self.head = curr.next
+                    tujuan = f"Node({self.head.kode})" if self.head is not None else "None"
+                    print(f"[POINTER] Hapus HEAD Node({node_hapus.kode}: {node_hapus.nama}) -> head bergeser ke {tujuan}")
+                    curr = self.head
+                else:
+                    # Node yang dihapus berada di tengah atau tail
+                    prev.next = curr.next
+                    tujuan = f"Node({prev.next.kode})" if prev.next is not None else "None"
+                    print(f"[POINTER] Hapus Node({node_hapus.kode}: {node_hapus.nama}) -> Node({prev.kode}).next diarahkan ke {tujuan}")
+                    curr = prev.next
+
+                node_hapus.next = None
+                jumlah_dihapus = jumlah_dihapus + 1
+            else:
+                prev = curr
+                curr = curr.next
+
+        if jumlah_dihapus == 0:
+            print("[INFO] Tidak ada menu dengan stok == 0.")
+        else:
+            print(f"[OK] Total {jumlah_dihapus} node menu habis berhasil dihapus dari Linked List.")
+        return jumlah_dihapus
+
+    def salman_salin_ke_list(self):
+        """Menyalin referensi node ke list biasa agar urutan Linked List asli tetap utuh."""
+        hasil = []
+        curr = self.head
+        while curr is not None:
+            hasil.append(curr)
+            curr = curr.next
+        return hasil
