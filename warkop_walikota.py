@@ -57,7 +57,7 @@ class SalmanMenuLinkedList:
         """Memuat 4 data master menu awal sesuai instruksi tugas."""
         self.salman_tambah_menu(104, "Kopi Susu Gula Aren", "Minuman", 15000, 10, tampilkan_info=False)
         self.salman_tambah_menu(102, "Es Teh Tarik", "Minuman", 12000, 8, tampilkan_info=False)
-        self.salman_tambah_menu(107, "Pisang Epe Cokelat Keju", "Makanan", 18000, 5, tampilkan_info=False)
+        self.salman_tambah_menu(107, "Pisang Gepe Cokelat Keju", "Makanan", 18000, 5, tampilkan_info=False)
         self.salman_tambah_menu(101, "Jalangkote (isi 3)", "Makanan", 10000, 12, tampilkan_info=False)
 
     def salman_cari_menu(self, kode):
