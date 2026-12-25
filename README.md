@@ -23,7 +23,7 @@ Proyek Akhir Kelompok Mata Kuliah **Struktur Data (Python)** — Sistem Kasir & 
 | :---: | :--- | :--- | ---: | :---: |
 | 104 | Kopi Susu Gula Aren | Minuman | Rp 15.000 | 10 porsi |
 | 102 | Es Teh Tarik | Minuman | Rp 12.000 | 8 porsi |
-| 107 | Pisang Epe Cokelat Keju | Makanan | Rp 18.000 | 5 porsi |
+| 107 | Pisang Gepe Cokelat Keju | Makanan | Rp 18.000 | 5 porsi |
 | 101 | Jalangkote (isi 3) | Makanan | Rp 10.000 | 12 porsi |
 
 ## Cara Menjalankan
